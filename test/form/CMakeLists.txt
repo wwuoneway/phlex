@@ -179,6 +179,45 @@ if(FORM_USE_ROOT_STORAGE)
     )
     target_include_directories("form_storage_${TECH}" PRIVATE ${PROJECT_SOURCE_DIR}/form)
   endforeach()
+
+  # Golden fixtures of FORM's persistent layouts, read by the current implementation.
+  # See golden/README.md before changing anything here.
+  set(form_layout_0_1_md5_ROOT_TTREE "7cb90efd29263bf4d7dc847685c43059")
+  set(form_layout_0_1_md5_ROOT_RNTUPLE "aa314ac16f406f349fdb19179860440f")
+  foreach(TECH IN LISTS FORM_TEST_TECHNOLOGIES)
+    set(golden_fixture "${CMAKE_CURRENT_SOURCE_DIR}/golden/layout_0.1/dune_example_${TECH}.root")
+
+    cet_test(
+        "form_layout_0_1_golden_${TECH}"
+        SOURCE
+        form_layout_golden_test.cpp
+        dune_example_hit_maker.cpp
+        LIBRARIES
+        root_storage
+        storage
+        persistence
+        form
+        form_test_dune_example_data_products
+        form_test_utils
+        TEST_ARGS
+        "${golden_fixture}"
+        ${TECH}
+        0.1
+        ${form_layout_0_1_md5_${TECH}}
+    )
+    target_include_directories("form_layout_0_1_golden_${TECH}" PRIVATE ${PROJECT_SOURCE_DIR}/form)
+
+    # Run the example's navigation checks on the committed fixture.
+    cet_test(
+        "form_layout_0_1_golden_navigation_${TECH}"
+        HANDBUILT
+        TEST_EXEC
+        "dune_example_navigation_dump_${TECH}"
+        TEST_ARGS
+        "${golden_fixture}"
+        ${TECH}
+    )
+  endforeach()
 endif()
 
 cet_test(
